@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Omkar Varambale</title>
+    <meta
+      name="description"
+      content="Omkar Varambale — Full Stack Developer (React, TypeScript, .NET Core). Projects, experience, developer blog and an AI assistant that answers questions about my work."
+    />
+    <meta name="theme-color" content="#854CE6" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Omkar Varambale — Full Stack Developer" />
+    <meta
+      property="og:description"
+      content="React, TypeScript and .NET Core developer. Browse my projects, read the blog, or ask my AI assistant."
+    />
+    <meta property="og:image" content="/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    />
+
+    <!-- Apply the saved / system theme before first paint (no flash) -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('omk-theme');
+          var mode =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', mode);
+          root.setAttribute('data-bs-theme', mode);
+          root.classList.add('js');
+        } catch (e) {
+          document.documentElement.classList.add('js');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to view this portfolio.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

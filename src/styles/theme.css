@@ -1,0 +1,52 @@
+/* Design tokens. Colours are the original portfolio palette (purple / magenta). */
+:root {
+  --font: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --nav-h: 72px;
+  --maxw: 1100px;
+  --radius: 16px;
+  --accent: #854ce6;
+  --wa: #128c7e;
+  --grad: linear-gradient(225deg, hsl(271 100% 50%) 0%, hsl(294 100% 50%) 100%);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-soft: #f0f0f0;
+  --card: #ffffff;
+  --hero-bg: transparent;
+  --primary: #be1adb;
+  --text: #111111;
+  --text-2: #48494a;
+  --brand: #380264;
+  --border: rgba(133, 76, 230, 0.28);
+  --shadow: rgba(23, 92, 230, 0.15) 0 4px 24px;
+  --shadow-hover: 0 14px 44px -8px rgba(133, 76, 230, 0.35);
+  --glass: rgba(255, 255, 255, 0.8);
+  --chip: rgba(133, 76, 230, 0.08);
+  --code-bg: #161622;
+  --code-bar: #1f1f2e;
+  --code-text: #e6e6f0;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1c1c27;
+  --bg-soft: #1c1e27;
+  --card: #171721;
+  --hero-bg: #191924;
+  --primary: #854ce6;
+  --text: #f2f3f4;
+  --text-2: #b1b2b3;
+  --brand: #ffff00;
+  --border: rgba(133, 76, 230, 0.42);
+  --shadow: rgba(0, 0, 0, 0.4) 0 6px 28px;
+  --shadow-hover: 0 14px 44px -8px rgba(133, 76, 230, 0.45);
+  --glass: rgba(28, 28, 39, 0.8);
+  --chip: rgba(133, 76, 230, 0.18);
+  --code-bg: #0e0e16;
+  --code-bar: #171722;
+}

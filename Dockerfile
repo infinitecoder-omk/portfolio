@@ -1,12 +1,14 @@
-FROM node
-
-WORKDIR ./my-portfolio
-
-
-COPY . .
-
-
+# ---- build ----
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
 RUN npm install
+COPY . .
+RUN npm run build
 
-EXPOSE 3000
-CMD ["npm", "start"]
+# ---- serve (static, tiny image) ----
+FROM nginx:alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
