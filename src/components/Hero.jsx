@@ -1,6 +1,6 @@
 import { FaWhatsapp, FaRobot, FaGithub, FaLinkedinIn, FaInstagram, FaEnvelope } from 'react-icons/fa';
 import HeroBgAnimation from './HeroBgAnimation';
-import heroImg from '../assets/hero.webp';
+import heroImg from '../assets/uphero.webp';
 import { Bio } from '../data/constants';
 import { whatsappLink } from '../data/contact';
 import { useTypewriter } from '../hooks/useTypewriter';
