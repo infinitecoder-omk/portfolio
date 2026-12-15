@@ -333,6 +333,472 @@ sudo certbot --nginx -d example.com -d www.example.com`,
       },
     ],
   },
+  {
+    slug: 'industrial-git',
+    title: 'Industrial Git: Advanced Concepts for Real-World Source Code Management',
+    excerpt:
+      'Interactive rebase, cherry-pick, revert, reverting a merge, stash and a safe team workflow: the Git skills that separate daily use from industry-grade use.',
+    date: '2026-12-15',
+    tags: ['Git', 'DevOps', 'Version Control', 'GitHub'],
+    content: [
+      {
+        type: 'p',
+        text: 'In a software company, **the source code is the intellectual property**. Source Code Management (SCM) is how a team protects it, reviews it and ships it safely. **Git** is the most widely used SCM tool, and platforms like **GitHub, GitLab and Bitbucket** add pull requests, code review and CI/CD on top of it. Most of us start with `add`, `commit` and `push`. This post covers the next level: the commands you reach for when real projects get messy.',
+      },
+      { type: 'h2', text: 'The everyday workflow (quick recap)' },
+      {
+        type: 'p',
+        text: 'Before the advanced part, here is the loop every industry team follows: create a private repo, clone it, work on a feature branch, push it, and raise a **Pull Request (PR)** or **Merge Request (MR)** so teammates can review and resolve conflicts in the UI before anything reaches `main`.',
+      },
+      {
+        type: 'code',
+        lang: 'bash',
+        filename: 'terminal',
+        code: `# one-time identity setup
+git config --global user.name "your-name"
+git config --global user.email "you@company.com"
+git config --list
+
+# start work
+git clone <repository_url>
+git checkout -b feature/login-page
+
+# save and share
+git status
+git add .
+git commit -m "Add login page"
+git push origin feature/login-page
+# now open a Pull Request on GitHub / GitLab`,
+      },
+      {
+        type: 'callout',
+        tone: 'note',
+        title: 'Never work directly on main',
+        text: 'In most companies `main` is protected. You branch, push, raise a PR, get a review and only then merge. Branches are cheap, so use them for every change.',
+      },
+      { type: 'h2', text: '1. Reverting a merge ("reverse merge")' },
+      {
+        type: 'p',
+        text: 'Sometimes a merged branch breaks production and you need to **go back to an earlier state of the code**. Be careful with the common description of a "reverse merge" as merging an old commit into your branch: Git sees that old commit is already part of your history and answers `Already up to date`, so nothing changes. To really roll the content back you have two safe options.',
+      },
+      {
+        type: 'code',
+        lang: 'bash',
+        filename: 'terminal',
+        code: `# Option A: undo a merge commit (-m 1 keeps the main line as the parent)
+git revert -m 1 <merge-commit-hash>
+
+# Option B: restore the files as they were at an earlier commit,
+# then commit that state as a new commit
+git checkout <good-commit-hash> -- .
+git commit -m "Restore code to <good-commit-hash>"`,
+      },
+      {
+        type: 'p',
+        text: 'Both options add a **new commit** on top and leave the old history untouched, which is exactly what you want on a shared branch.',
+      },
+      { type: 'h2', text: '2. Interactive rebase' },
+      {
+        type: 'p',
+        text: 'Rebasing lets you **rewrite commit history**. With `git rebase -i` you can reorder, reword, squash or drop commits, so a messy branch full of "fix", "fix again" and "wip" becomes a clean, reviewable story.',
+      },
+      {
+        type: 'code',
+        lang: 'bash',
+        filename: 'terminal',
+        code: `git rebase -i HEAD~3
+
+# the editor opens with the last 3 commits:
+# pick   a1b2c3d Add login form
+# squash e4f5g6h Fix typo
+# drop   i7j8k9l Debug logging`,
+      },
+      {
+        type: 'ul',
+        items: [
+          '**pick**: keep the commit as it is.',
+          '**squash**: merge the commit into the one above it.',
+          '**reword**: keep the changes but edit the message.',
+          '**drop**: delete the commit completely.',
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        title: 'Golden rule of rebasing',
+        text: 'Only rebase commits that you have **not shared**. Rewriting commits others already pulled forces them into painful conflicts. If you must push a rebased branch, use `git push --force-with-lease`, never a plain `--force`.',
+      },
+      { type: 'h2', text: '3. Cherry-pick' },
+      {
+        type: 'p',
+        text: 'Cherry-picking applies **one specific commit** from another branch onto your current branch. It is perfect for a hotfix that must reach a release branch without bringing along everything else.',
+      },
+      {
+        type: 'code',
+        lang: 'bash',
+        filename: 'terminal',
+        code: `git log --oneline            # find the commit hash
+git checkout release/1.2
+git cherry-pick <commit-hash>`,
+      },
+      { type: 'h2', text: '4. Revert' },
+      {
+        type: 'p',
+        text: '`git revert` creates a **new commit that undoes** an earlier one. History is not rewritten, so it is the safe choice for anything already pushed.',
+      },
+      {
+        type: 'code',
+        lang: 'bash',
+        filename: 'terminal',
+        code: `git revert <commit-hash>`,
+      },
+      {
+        type: 'p',
+        text: 'Compare it with `git reset`: reset moves the branch pointer backwards and **removes** commits from history, while revert **adds** a commit that cancels them out.',
+      },
+      {
+        type: 'code',
+        lang: 'bash',
+        filename: 'terminal',
+        code: `git reset HEAD~1          # undo last commit, keep changes in your files
+git reset --hard HEAD~1   # undo last commit AND throw the changes away
+git restore .             # discard all uncommitted changes in tracked files`,
+      },
+      { type: 'h2', text: '5. Stash management' },
+      {
+        type: 'p',
+        text: 'Need to switch branches or pull the latest code, but your work is not ready to commit? **Stash** saves your uncommitted changes on a shelf so you can come back to them.',
+      },
+      {
+        type: 'code',
+        lang: 'bash',
+        filename: 'terminal',
+        code: `git stash               # shelve current changes
+git stash list          # see everything on the shelf
+git stash pop           # re-apply the latest stash and remove it
+git stash apply         # re-apply but keep it on the shelf`,
+      },
+      { type: 'h2', text: '6. Keeping a fork in sync' },
+      {
+        type: 'p',
+        text: 'When you contribute to an open source project or work from a fork, add the original repository as `upstream` and pull its changes regularly.',
+      },
+      {
+        type: 'code',
+        lang: 'bash',
+        filename: 'terminal',
+        code: `git remote add upstream <original_repository_url>
+git remote -v
+git fetch upstream
+git merge upstream/main`,
+      },
+      { type: 'h2', text: '7. Patches, inspection and cleanup' },
+      {
+        type: 'code',
+        lang: 'bash',
+        filename: 'terminal',
+        code: `git diff                       # unstaged changes
+git diff main feature/login    # compare two branches
+git log --stat                 # commits with changed-file stats
+git show <commit-hash>         # details of one commit
+
+git format-patch -1 <commit-hash>   # export a commit as a patch file
+git apply <patch-file-name>         # apply a patch file
+
+git branch -d feature/login         # delete a merged branch
+git branch -D feature/login         # force delete an unmerged branch
+git push origin --delete feature/login   # delete it on the remote`,
+      },
+      { type: 'h2', text: 'Use .gitignore from day one' },
+      {
+        type: 'p',
+        text: 'Create a `.gitignore` file when you start the project and list the files Git should never track: build output, `node_modules`, logs and secrets such as `.env` files. Patterns like `*.log` match by extension.',
+      },
+      {
+        type: 'code',
+        lang: 'bash',
+        filename: '.gitignore',
+        code: `node_modules/
+dist/
+bin/
+obj/
+*.log
+.env`,
+      },
+      {
+        type: 'callout',
+        tone: 'note',
+        title: 'Already tracked a file by mistake?',
+        text: 'Adding it to `.gitignore` is not enough. Run `git rm --cached <file>` first so Git stops tracking it, then commit.',
+      },
+      { type: 'h2', text: 'Starting from an existing local project' },
+      {
+        type: 'code',
+        lang: 'bash',
+        filename: 'terminal',
+        code: `git init
+git add .
+git commit -m "Initial commit"
+git remote add origin <repository_url>
+git branch -M main
+git push -u origin main    # -u remembers it, so next time just: git push`,
+      },
+      { type: 'h2', text: 'Which command when?' },
+      {
+        type: 'ul',
+        items: [
+          '**Messy local commits before a PR** — `git rebase -i`.',
+          '**One fix needed on another branch** — `git cherry-pick`.',
+          '**A pushed commit or merge broke things** — `git revert`.',
+          '**Half-finished work, need to switch branches** — `git stash`.',
+          '**Undo local work that was never pushed** — `git reset` or `git restore`.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Master these five ideas and you will recover from almost any Git problem calmly, which is exactly what teams expect from a developer working on shared, production code.',
+      },
+    ],
+  },
+  {
+    slug: 'pharmalens-ai-document-extraction',
+    title: 'PharmaLens: Turning Pharma Documents into Structured JSON with AI',
+    excerpt:
+      'How I built an AI pipeline that reads PDFs, DOCX and text files, extracts 40+ regulatory fields with an LLM (Groq, Hugging Face or a local Qwen), validates them with Zod and saves clean JSON ready for a database.',
+    date: '2026-12-15',
+    tags: ['AI', 'LLM', 'Node.js', 'TypeScript', 'Pharma'],
+    content: [
+      {
+        type: 'p',
+        text: 'Pharmaceutical companies live in documents: WHO approval packages, SOPs, dossiers, specification sheets. Most of that data is locked inside PDFs and Word files, and someone has to read them and copy values into a system by hand. It is slow, boring and easy to get wrong. **PharmaLens** is my answer: an AI document extractor that reads a document, pulls out the key regulatory fields and returns **clean, validated JSON** that can go straight into a database.',
+      },
+      { type: 'h2', text: 'The problem' },
+      {
+        type: 'ul',
+        items: [
+          '**Unstructured input** — the same information appears in PDFs, DOCX, plain text and even scanned images.',
+          '**Long documents** — approval packages are far bigger than an LLM context window comfortably handles.',
+          '**Multi-value fields** — one product can have several strengths, API vendors, manufacturing sites and pack sizes.',
+          '**Zero tolerance for errors** — in a regulated industry a wrong DMF number or shelf life is not acceptable.',
+        ],
+      },
+      { type: 'h2', text: 'The big picture' },
+      {
+        type: 'p',
+        text: 'The idea is simple: **you give it a document, it gives you JSON**. Under the hood it is a pipeline of small, single-purpose steps.',
+      },
+      {
+        type: 'code',
+        lang: 'text',
+        filename: 'pipeline',
+        code: `Document (.pdf / .docx / .txt / image)
+   -> Text extraction  (pdf-parse, mammoth, OCR for images)
+   -> Smart chunking   (semantic splits + overlap)
+   -> LLM extraction   (Groq / Hugging Face / local Qwen via Ollama)
+   -> Merge + dedupe   (combine chunk results)
+   -> Validation       (Zod schema + confidence scores)
+   -> JSON output      (file, REST API response or database)`,
+      },
+      { type: 'h2', text: '1. Reading any document' },
+      {
+        type: 'p',
+        text: 'A small dispatcher looks at the file extension and routes it to the right extractor: `pdf-parse` for PDFs, `mammoth` for DOCX and a simple reader for TXT. Everything ends up as plain text, so the rest of the pipeline never cares about the original format. Scanned documents and JPG or PNG images need an extra OCR step first (for example Tesseract or a vision model) that turns pixels into text and then joins the same pipeline.',
+      },
+      { type: 'h2', text: '2. Smart chunking' },
+      {
+        type: 'p',
+        text: 'LLMs have limits on how much they can read and write at once. PharmaLens splits large documents at **semantic boundaries** (headings and paragraphs, not in the middle of a sentence) and adds a small **overlap** between chunks so a table row or sentence on the boundary is not lost.',
+      },
+      {
+        type: 'code',
+        lang: 'env',
+        filename: '.env',
+        code: `CHUNK_MAX_CHARS=4000
+CHUNK_OVERLAP_CHARS=300`,
+      },
+      { type: 'h2', text: '3. One client, many LLM providers' },
+      {
+        type: 'p',
+        text: 'The most useful design decision was using the **Vercel AI SDK** as a single unified client. All provider-specific code lives in one file, `registry.ts`, which maps a provider name to a model instance. The rest of the app never imports Groq or Hugging Face directly, so switching providers is a one-line change in `.env`.',
+      },
+      {
+        type: 'code',
+        lang: 'env',
+        filename: '.env',
+        code: `# Fast cloud inference
+LLM_PROVIDER=groq
+GROQ_API_KEY=gsk_your_key
+GROQ_MODEL=llama-3.3-70b-versatile
+
+# or Hugging Face
+# LLM_PROVIDER=huggingface
+# HF_API_TOKEN=hf_your_token
+# HF_MODEL=meta-llama/Llama-3.3-70B-Instruct`,
+      },
+      {
+        type: 'code',
+        lang: 'typescript',
+        filename: 'src/llm/providers/registry.ts',
+        code: `case 'groq': {
+  const modelId = overrideModelId || config.llm.groq.model;
+  const groq = createGroq({ apiKey: config.llm.groq.apiKey });
+  return {
+    model: groq(modelId),
+    name: 'Groq',
+    modelId,
+    maxTokens: config.llm.groq.maxCompletionTokens,
+    rateLimitDelayMs: 6000,
+    retries: 2,
+  };
+}`,
+      },
+      {
+        type: 'callout',
+        tone: 'note',
+        title: 'Cloud or local?',
+        text: 'Groq gives ultra-fast responses (about 2 to 5 seconds per chunk) and Hugging Face has a generous free tier. For documents that must never leave your network, a local Qwen model served by Ollama can be added as another provider in the same registry file, because the rest of the pipeline is provider-agnostic. Confirm each provider data-retention policy before sending confidential documents to any cloud API.',
+      },
+      { type: 'h2', text: '4. Prompting and structured output' },
+      {
+        type: 'p',
+        text: 'A `PromptEngine` builds a system prompt that tells the model exactly which fields to find, to return **only JSON**, and to use `null` instead of guessing. Each chunk gets its own prompt, and the response is parsed and checked against a **Zod schema** with 40+ pharmaceutical fields.',
+      },
+      {
+        type: 'code',
+        lang: 'typescript',
+        filename: 'src/llm/schemas.ts',
+        code: `import { z } from 'zod';
+
+export const PackagingSchema = z.object({
+  pack_type: z.array(z.string()).nullable(),
+  pack_size: z.array(z.string()).nullable(),
+  shelf_life: z.string().nullable(),
+  storage_condition: z.string().nullable(),
+});
+
+export const ExtractionSchema = z.object({
+  api_name: z.string().nullable(),
+  product_name: z.string().nullable(),
+  dosage_form: z.string().nullable(),
+  strength: z.array(z.string()).nullable(),
+  packaging_details: PackagingSchema,
+});`,
+      },
+      { type: 'h2', text: '5. Making LLM output reliable' },
+      {
+        type: 'p',
+        text: 'Models do not always behave. A production pipeline has to expect that and recover. PharmaLens includes several safety nets:',
+      },
+      {
+        type: 'ul',
+        items: [
+          '**Rate-limit handling** — automatic retry with exponential backoff, plus an inter-chunk delay on free tiers.',
+          '**Truncation recovery** — if the model runs out of tokens mid-JSON, the parser salvages the valid part instead of failing.',
+          '**Wrapper unwrapping** — some models wrap the answer in an extra object, which is detected and flattened.',
+          '**Result merging** — arrays from every chunk are concatenated and de-duplicated, so a vendor listed twice appears once.',
+          '**Confidence scores** — each section gets a score from 0.0 to 1.0 so low-quality results can be sent for human review.',
+        ],
+      },
+      { type: 'h2', text: '6. The output' },
+      {
+        type: 'p',
+        text: 'Every document produces a JSON file with the source metadata, the extracted data, confidence scores and any validation warnings. This shape is already database-friendly.',
+      },
+      {
+        type: 'code',
+        lang: 'json',
+        filename: 'Approval package_extracted_2026-12-15_1130.json',
+        code: `{
+  "source": {
+    "fileName": "Approval package.docx",
+    "provider": "Groq",
+    "model": "llama-3.3-70b-versatile",
+    "processingTimeMs": 18500
+  },
+  "success": true,
+  "data": {
+    "api_name": "Rifapentine",
+    "product_name": "Rifapentine Dispersible Tablets 150 mg",
+    "strength": ["150 mg"],
+    "api_details": {
+      "api_mfg_name": ["Pharmaceuticals Limited"],
+      "current_dmf_cpq_cep_number": ["WHOAPI-375"]
+    },
+    "packaging_details": {
+      "pack_type": ["Strip Pack"],
+      "shelf_life": "24 Months"
+    },
+    "confidence": { "api_details": 0.8, "packaging_details": 0.85 }
+  },
+  "validations": []
+}`,
+      },
+      { type: 'h2', text: '7. From JSON to a database' },
+      {
+        type: 'p',
+        text: 'Digitising a document only pays off when the data is searchable. Because the output is already validated JSON, loading it is straightforward: store the whole object in a JSON column (PostgreSQL `jsonb` or MongoDB), and index the fields people filter on, such as product name, API name and DMF number.',
+      },
+      {
+        type: 'code',
+        lang: 'sql',
+        filename: 'schema.sql',
+        code: `CREATE TABLE extracted_documents (
+  id          SERIAL PRIMARY KEY,
+  file_name   TEXT NOT NULL,
+  provider    TEXT,
+  model       TEXT,
+  data        JSONB NOT NULL,
+  created_at  TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE INDEX idx_docs_api_name ON extracted_documents ((data->>'api_name'));
+
+-- find every document for one API
+SELECT file_name, data->>'product_name'
+FROM extracted_documents
+WHERE data->>'api_name' = 'Rifapentine';`,
+      },
+      { type: 'h2', text: '8. Beyond extraction: SOP summaries and search' },
+      {
+        type: 'p',
+        text: 'Once the pipeline can read a document, the same building blocks unlock more features. A different prompt can **summarise an SOP** into purpose, scope, responsibilities and steps. A question such as "which products use this vendor?" becomes a plain database query. For free-text questions inside a long document, chunks can be embedded and searched semantically, so users get the exact passage instead of scrolling through 80 pages.',
+      },
+      { type: 'h2', text: 'Using it' },
+      {
+        type: 'p',
+        text: 'PharmaLens ships as both a CLI and a REST API, so it works for one-off use and for integration into other systems.',
+      },
+      {
+        type: 'code',
+        lang: 'bash',
+        filename: 'terminal',
+        code: `npm run health                                   # check provider connectivity
+npm run start -- extract --file ./samples/doc.pdf
+npm run start -- extract --dir ./samples/ --concurrency 3
+
+# REST API
+npm run dev
+curl -X POST http://localhost:3000/api/extract \\
+  -H "Content-Type: application/json" \\
+  -d '{"fileName": "Approval package.docx"}'`,
+      },
+      { type: 'h2', text: 'Lessons learned' },
+      {
+        type: 'ul',
+        items: [
+          '**Validate everything** — never trust raw LLM output; a schema catches problems early.',
+          '**Chunk with care** — overlap and semantic splits made a bigger accuracy difference than switching models.',
+          '**Isolate the provider** — one registry file kept the project flexible as models and free tiers changed.',
+          '**Use arrays from the start** — pharma data is full of one-to-many relationships.',
+          '**Keep a human in the loop** — confidence scores let reviewers focus on the doubtful 10 percent.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'PharmaLens shows that useful AI integration is mostly good engineering around the model: clean inputs, strict outputs and graceful failure. The next steps are OCR for scanned files, a review UI and a database sink, and the architecture is ready for all three.',
+      },
+    ],
+  },
 ];
 
 export const getPost = (slug) => posts.find((p) => p.slug === slug);
