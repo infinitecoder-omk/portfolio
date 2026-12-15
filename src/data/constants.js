@@ -13,7 +13,7 @@ export const Bio = {
   resume:"https://drive.google.com/file/d/1fH3eZEP2HuvKJfZuU1n1PF2AG6tCnH4x/view?usp=drive_link",
   linkedin: "https://www.linkedin.com/in/omkar-varambale-816a81148/",
   email: "mailto:omvm4040@gmail.com",
-  insta: "https://www.instagram.com/omkar_varambale?igsh=cjNjYjNrN2h4Znl6",
+  insta: "https://www.instagram.com/er_omkar_sanjay_varambale?knvt=cjNjYjNrN2h4Znl6&utm_source=qr&wa_status_inline=true",
   
 
 };
